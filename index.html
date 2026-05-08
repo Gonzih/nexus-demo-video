@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920" />
+<title>Nexus Suite — 90s Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Fraunces:opsz,wght,ital@9..144,300,0;9..144,300,1;9..144,400,0;9..144,400,1;9..144,500,0;9..144,600,0&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ── Design tokens ── */
+  :root {
+    --cream:      #efe9dc;
+    --navy-ink:   #0e1a3d;
+    --royal:      #0d3bbf;
+    --glow:       #2255f5;
+    --muted:      #515a7a;
+    --navy-panel: #0a1535;
+    --cream-text: #f5f0e8;
+    --border:     rgba(14,26,61,0.08);
+    --border-inv: rgba(239,233,220,0.12);
+  }
+
+  body { background: var(--cream); overflow: hidden; }
+
+  /* ── Composition root ── */
+  #root {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--cream);
+  }
+
+  /* ── Shared scene shell ── */
+  .scene {
+    position: absolute;
+    width: 1920px;
+    height: 1080px;
+    top: 0; left: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  /* ── Dot grids ── */
+  .dot-bg {
+    background-image: radial-gradient(circle, rgba(14,26,61,0.12) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .dot-bg-ink {
+    background-image: radial-gradient(circle, rgba(239,233,220,0.08) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  /* ── Crosshair helper ── */
+  .crosshair {
+    position: absolute;
+    width: 24px; height: 24px;
+    opacity: 0;
+  }
+  .crosshair::before, .crosshair::after {
+    content: '';
+    position: absolute;
+    background: var(--navy-ink);
+  }
+  .crosshair::before { width: 1px; height: 100%; left: 50%; top: 0; transform: translateX(-50%); }
+  .crosshair::after  { width: 100%; height: 1px; top: 50%; left: 0; transform: translateY(-50%); }
+  .crosshair-inv::before, .crosshair-inv::after { background: var(--cream-text); }
+
+  /* ── Typography helpers ── */
+  .font-fraunces { font-family: 'Fraunces', serif; }
+  .font-inter    { font-family: 'Inter', sans-serif; }
+  .font-mono     { font-family: 'JetBrains Mono', monospace; }
+
+  /* ════════════════════════════════════════════
+     SCENE 1 — Cold Open (0–6s)
+  ════════════════════════════════════════════ */
+  #scene1 { background: var(--cream); }
+
+  .s1-grid {
+    position: absolute; inset: 0;
+    opacity: 0;
+  }
+
+  .s1-logo-wrap {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex; flex-direction: column;
+    align-items: center; gap: 28px;
+  }
+
+  .s1-logomark {
+    position: relative;
+    width: 72px; height: 72px;
+    opacity: 0;
+  }
+  .s1-logomark-outer {
+    position: absolute; inset: 0;
+    border: 2px solid var(--navy-ink);
+  }
+  .s1-logomark-inner {
+    position: absolute;
+    width: 36px; height: 36px;
+    border: 2px solid var(--royal);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(45deg);
+    background: transparent;
+  }
+
+  .s1-wordmark {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 64px;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    color: var(--navy-ink);
+    text-transform: uppercase;
+    opacity: 0;
+  }
+
+  .s1-subtitle {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    opacity: 0;
+  }
+
+  .s1-ch-tl { top: 48px;  left: 48px;  }
+  .s1-ch-tr { top: 48px;  right: 48px; }
+  .s1-ch-bl { bottom: 48px; left: 48px;  }
+  .s1-ch-br { bottom: 48px; right: 48px; }
+
+  /* ════════════════════════════════════════════
+     SCENE 2 — The Problem (6–24s)
+  ════════════════════════════════════════════ */
+  #scene2 { background: var(--navy-panel); }
+
+  .s2-header {
+    position: absolute;
+    top: 88px; left: 120px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    color: var(--glow);
+    text-transform: uppercase;
+    opacity: 0;
+  }
+
+  .s2-cards-row {
+    position: absolute;
+    top: 50%; left: 120px; right: 120px;
+    transform: translateY(-50%);
+    display: flex; gap: 48px;
+  }
+
+  .s2-card {
+    flex: 1;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    padding: 52px 44px 52px;
+    position: relative;
+    opacity: 0;
+  }
+  .s2-card-num {
+    position: absolute;
+    top: 36px; right: 36px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+  }
+  .s2-card-title {
+    font-family: 'Fraunces', serif;
+    font-size: 38px;
+    font-weight: 300;
+    color: var(--navy-ink);
+    margin-bottom: 24px;
+    line-height: 1.1;
+  }
+  .s2-card-body {
+    font-family: 'Inter', sans-serif;
+    font-size: 17px;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .s2-card-accent {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 3px;
+    background: var(--royal);
+    opacity: 0;
+  }
+
+  /* ════════════════════════════════════════════
+     SCENE 3 — Problem Statement (24–30s)
+  ════════════════════════════════════════════ */
+  #scene3 { background: var(--cream); }
+
+  .s3-inner {
+    position: absolute;
+    top: 50%; left: 200px; right: 200px;
+    transform: translateY(-50%);
+    opacity: 0;
+  }
+  .s3-quote-bar {
+    position: absolute;
+    left: -32px; top: 0; bottom: 0;
+    width: 5px;
+    background: var(--royal);
+    transform-origin: top;
+    scaleY: 0;
+  }
+  .s3-quote-text {
+    font-family: 'Fraunces', serif;
+    font-size: 46px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--navy-ink);
+    line-height: 1.35;
+    margin-bottom: 56px;
+  }
+  .s3-reveal-wrap {
+    overflow: hidden;
+    height: 60px;
+    position: relative;
+  }
+  .s3-line {
+    position: absolute;
+    top: 28px; left: 0;
+    height: 2px;
+    background: var(--navy-ink);
+    width: 0;
+  }
+  .s3-nexus-word {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 42px;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    color: var(--royal);
+    opacity: 0;
+    display: inline-block;
+    text-transform: uppercase;
+  }
+
+  /* ════════════════════════════════════════════
+     SCENE 4 — Architecture (30–60s)
+  ════════════════════════════════════════════ */
+  #scene4 { background: var(--cream); }
+
+  .s4-left {
+    position: absolute;
+    top: 0; left: 0;
+    width: 380px; height: 1080px;
+    background: var(--navy-panel);
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding: 80px 56px;
+  }
+  .s4-left-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    color: var(--glow);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+  .s4-left-title {
+    font-family: 'Fraunces', serif;
+    font-size: 52px;
+    font-weight: 300;
+    color: var(--cream-text);
+    line-height: 1.1;
+  }
+  .s4-left-divider {
+    width: 40px; height: 2px;
+    background: var(--royal);
+    margin-top: 40px;
+  }
+
+  .s4-right {
+    position: absolute;
+    top: 0; left: 380px; right: 0; bottom: 0;
+    display: flex; align-items: center;
+    padding: 80px 100px;
+  }
+
+  .s4-component {
+    position: absolute;
+    left: 480px; right: 100px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    padding: 52px 56px 44px;
+    opacity: 0;
+  }
+  /* stagger vertical positions so they don't all overlap */
+  .s4-c1 { top: 80px;  }
+  .s4-c2 { top: 80px;  }
+  .s4-c3 { top: 80px;  }
+  .s4-c4 { top: 80px;  }
+
+  .s4-comp-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--royal);
+    letter-spacing: 0.04em;
+    margin-bottom: 20px;
+  }
+  .s4-comp-title {
+    font-family: 'Fraunces', serif;
+    font-size: 40px;
+    font-weight: 300;
+    color: var(--navy-ink);
+    margin-bottom: 24px;
+    line-height: 1.1;
+  }
+  .s4-comp-desc {
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.75;
+    margin-bottom: 36px;
+    max-width: 900px;
+  }
+  .s4-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: var(--cream-text);
+    background: var(--navy-ink);
+    padding: 8px 16px;
+    text-transform: uppercase;
+    opacity: 0;
+  }
+  .s4-progress {
+    position: absolute;
+    bottom: 56px; left: 480px;
+    display: flex; gap: 12px;
+    align-items: center;
+  }
+  .s4-dot {
+    width: 8px; height: 8px;
+    background: var(--border);
+    border: 1px solid var(--navy-ink);
+    opacity: 0.3;
+  }
+  .s4-dot.active { background: var(--royal); opacity: 1; }
+
+  /* ════════════════════════════════════════════
+     SCENE 5 — Case Study (60–76s)
+  ════════════════════════════════════════════ */
+  #scene5 { background: var(--navy-panel); }
+
+  .s5-header {
+    position: absolute;
+    top: 88px; left: 120px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    color: var(--glow);
+    text-transform: uppercase;
+    opacity: 0;
+  }
+
+  .s5-timeline {
+    position: absolute;
+    top: 180px; left: 120px; right: 120px;
+  }
+  .s5-event {
+    display: flex; align-items: flex-start;
+    gap: 48px;
+    margin-bottom: 36px;
+    opacity: 0;
+  }
+  .s5-ts {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--glow);
+    letter-spacing: 0.1em;
+    min-width: 88px;
+    padding-top: 2px;
+  }
+  .s5-connector {
+    width: 2px;
+    min-width: 2px;
+    background: rgba(239,233,220,0.15);
+    height: 36px;
+    margin-top: 8px;
+    align-self: flex-start;
+  }
+  .s5-event-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--cream-text);
+    line-height: 1.5;
+    flex: 1;
+  }
+  .s5-event-text .highlight {
+    font-weight: 600;
+    color: var(--glow);
+  }
+
+  .s5-verdict {
+    position: absolute;
+    bottom: 100px; left: 120px; right: 120px;
+    opacity: 0;
+  }
+  .s5-verdict-text {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--cream-text);
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .s5-verdict-key {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--royal);
+  }
+
+  /* ════════════════════════════════════════════
+     SCENE 6 — Closing (76–90s)
+  ════════════════════════════════════════════ */
+  #scene6 { background: var(--cream); }
+
+  .s6-orbital {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px;
+    opacity: 0;
+  }
+
+  .s6-stats {
+    position: absolute;
+    top: 50%; left: 120px;
+    transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 48px;
+  }
+  .s6-stat {
+    opacity: 0;
+  }
+  .s6-stat-num {
+    font-family: 'Fraunces', serif;
+    font-size: 108px;
+    font-weight: 300;
+    color: var(--navy-ink);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .s6-stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .s6-right {
+    position: absolute;
+    top: 50%; right: 120px;
+    transform: translateY(-50%);
+    text-align: right;
+    opacity: 0;
+  }
+  .s6-logo-final {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 80px;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    color: var(--navy-ink);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .s6-oss-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .s6-github {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--royal);
+  }
+
+  .s6-ch-tl { top: 48px; left: 48px; }
+  .s6-ch-tr { top: 48px; right: 48px; }
+  .s6-ch-bl { bottom: 48px; left: 48px; }
+  .s6-ch-br { bottom: 48px; right: 48px; }
+</style>
+</head>
+<body>
+<div id="root"
+     data-composition-id="nexus-demo"
+     data-width="1920"
+     data-height="1080"
+     data-start="0">
+
+  <!-- ══════════════════════════════════════
+       SCENE 1 — Cold Open (0–6s)
+  ══════════════════════════════════════ -->
+  <div id="scene1" class="scene dot-bg clip" data-start="0" data-duration="6">
+    <div class="s1-grid dot-bg" style="position:absolute;inset:0;"></div>
+
+    <div class="crosshair s1-ch-tl"></div>
+    <div class="crosshair s1-ch-tr"></div>
+    <div class="crosshair s1-ch-bl"></div>
+    <div class="crosshair s1-ch-br"></div>
+
+    <div class="s1-logo-wrap">
+      <div class="s1-logomark">
+        <div class="s1-logomark-outer"></div>
+        <div class="s1-logomark-inner"></div>
+      </div>
+      <div class="s1-wordmark">Nexus</div>
+      <div class="s1-subtitle">Trust Infrastructure for AI Agents</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 2 — The Problem (6–24s)
+  ══════════════════════════════════════ -->
+  <div id="scene2" class="scene clip" data-start="6" data-duration="18">
+    <div class="dot-bg-ink" style="position:absolute;inset:0;"></div>
+
+    <div class="s2-header">— The Problem</div>
+
+    <div class="s2-cards-row">
+      <div class="s2-card" id="s2c1">
+        <div class="s2-card-num">01</div>
+        <div class="s2-card-title">No Identity</div>
+        <div class="s2-card-body">The agent running your medical diagnosis is identical to one spun up five minutes ago. You cannot tell them apart.</div>
+        <div class="s2-card-accent"></div>
+      </div>
+      <div class="s2-card" id="s2c2">
+        <div class="s2-card-num">02</div>
+        <div class="s2-card-title">No History</div>
+        <div class="s2-card-body">That agent could have failed 40% of its tasks before you trusted it with your supply chain. You'd never know.</div>
+        <div class="s2-card-accent"></div>
+      </div>
+      <div class="s2-card" id="s2c3">
+        <div class="s2-card-num">03</div>
+        <div class="s2-card-title">No Enforcement</div>
+        <div class="s2-card-body">Agent overspends. Makes things up. Misbehaves. No log entry. No proof.</div>
+        <div class="s2-card-accent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 3 — Problem Statement (24–30s)
+  ══════════════════════════════════════ -->
+  <div id="scene3" class="scene dot-bg clip" data-start="24" data-duration="6">
+    <div class="s3-inner" style="position:relative;">
+      <div class="s3-quote-bar" id="s3bar"></div>
+      <div class="s3-quote-text">
+        "Whoever builds agent trust infrastructure first<br>owns the foundation everything else runs on."
+      </div>
+      <div class="s3-reveal-wrap">
+        <div class="s3-line" id="s3line"></div>
+        <div class="s3-nexus-word" id="s3nexus">Nexus</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 4 — Architecture (30–60s)
+  ══════════════════════════════════════ -->
+  <div id="scene4" class="scene clip" data-start="30" data-duration="30">
+    <div class="s4-left">
+      <div class="s4-left-label">The Stack</div>
+      <div class="s4-left-title">Four<br>Components</div>
+      <div class="s4-left-divider"></div>
+    </div>
+
+    <!-- Component 1: nexus-temporal-storage -->
+    <div class="s4-component s4-c1 clip" id="s4comp1" data-start="30" data-duration="6">
+      <div class="s4-comp-name">nexus-temporal-storage</div>
+      <div class="s4-comp-title">Immutable Truth</div>
+      <div class="s4-comp-desc">Every fact the system knows, immutable. Time-travel queries. What did the agent know at 14:32 on March 3rd?</div>
+      <div class="s4-badge" id="s4b1">datoms · time-travel</div>
+    </div>
+
+    <!-- Component 2: nexus-reasoning-graph -->
+    <div class="s4-component s4-c2 clip" id="s4comp2" data-start="36" data-duration="6">
+      <div class="s4-comp-name">nexus-reasoning-graph</div>
+      <div class="s4-comp-title">Provenance DAG</div>
+      <div class="s4-comp-desc">Every tool call, every retrieved chunk, every synthesis step — captured as a provenance DAG. Cosine similarity edges show what drove the decision.</div>
+      <div class="s4-badge" id="s4b2">provenance · influence</div>
+    </div>
+
+    <!-- Component 3: nexus-protocols -->
+    <div class="s4-component s4-c3 clip" id="s4comp3" data-start="42" data-duration="6">
+      <div class="s4-comp-name">nexus-protocols</div>
+      <div class="s4-comp-title">Compliance Layer</div>
+      <div class="s4-comp-desc">Compliance enforced at the pipeline level before output reaches a clinician. Policy constraints logged. Every enforcement event auditable.</div>
+      <div class="s4-badge" id="s4b3">HIPAA · EU AI Act</div>
+    </div>
+
+    <!-- Component 4: nexus-research -->
+    <div class="s4-component s4-c4 clip" id="s4comp4" data-start="48" data-duration="12">
+      <div class="s4-comp-name">nexus-research</div>
+      <div class="s4-comp-title">Theoretical Foundation</div>
+      <div class="s4-comp-desc">Invariant topology in language state space. Adversarial robustness as boundary integrity. The theoretical foundation.</div>
+      <div class="s4-badge" id="s4b4">geometry · robustness</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 5 — Case Study (60–76s)
+  ══════════════════════════════════════ -->
+  <div id="scene5" class="scene clip" data-start="60" data-duration="16">
+    <div class="dot-bg-ink" style="position:absolute;inset:0;"></div>
+    <div class="s5-header">— Prior Auth Failure Analysis</div>
+
+    <div class="s5-timeline">
+      <div class="s5-event" id="s5e1">
+        <div class="s5-ts">14:32</div>
+        <div class="s5-event-text">Prior auth session initiated. Patient state snapshot taken.</div>
+      </div>
+      <div class="s5-event" id="s5e2">
+        <div class="s5-ts">14:33</div>
+        <div class="s5-event-text">Denial recommendation generated.</div>
+      </div>
+      <div class="s5-event" id="s5e3">
+        <div class="s5-ts">14:45</div>
+        <div class="s5-event-text">Oncology note entered the system. <span class="highlight">13 minutes too late.</span></div>
+      </div>
+      <div class="s5-event" id="s5e4">
+        <div class="s5-ts">15:20</div>
+        <div class="s5-event-text">2024 guideline amendment loaded. Not present at decision time.</div>
+      </div>
+      <div class="s5-event" id="s5e5">
+        <div class="s5-ts">15:45</div>
+        <div class="s5-event-text">Human reviewer approves denial without reading the note.</div>
+      </div>
+    </div>
+
+    <div class="s5-verdict" id="s5verdict">
+      <div class="s5-verdict-text">
+        Three failure points. Three liable parties.<br>
+        Without Nexus: undifferentiated negligence.
+      </div>
+      <div class="s5-verdict-key">With Nexus: precise failure analysis.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 6 — Closing (76–90s)
+  ══════════════════════════════════════ -->
+  <div id="scene6" class="scene dot-bg clip" data-start="76" data-duration="14">
+    <div class="crosshair s6-ch-tl"></div>
+    <div class="crosshair s6-ch-tr"></div>
+    <div class="crosshair s6-ch-bl"></div>
+    <div class="crosshair s6-ch-br"></div>
+
+    <!-- Orbital SVG -->
+    <svg class="s6-orbital" id="s6orbital" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="300" cy="300" r="280" stroke="#0e1a3d" stroke-width="1" stroke-opacity="0.12"/>
+      <circle cx="300" cy="300" r="200" stroke="#0e1a3d" stroke-width="1" stroke-opacity="0.10"/>
+      <circle cx="300" cy="300" r="120" stroke="#0e1a3d" stroke-width="1" stroke-opacity="0.08"/>
+      <circle cx="300" cy="300" r="40"  stroke="#0d3bbf" stroke-width="2" stroke-opacity="0.5"/>
+      <!-- dot spiral (12 dots) -->
+      <circle cx="300" cy="20"  r="3" fill="#0d3bbf" opacity="0.7"/>
+      <circle cx="440" cy="80"  r="3" fill="#0d3bbf" opacity="0.6"/>
+      <circle cx="520" cy="200" r="3" fill="#0d3bbf" opacity="0.5"/>
+      <circle cx="500" cy="340" r="3" fill="#0d3bbf" opacity="0.5"/>
+      <circle cx="400" cy="450" r="3" fill="#0d3bbf" opacity="0.6"/>
+      <circle cx="260" cy="490" r="3" fill="#0d3bbf" opacity="0.7"/>
+      <circle cx="130" cy="450" r="3" fill="#0d3bbf" opacity="0.6"/>
+      <circle cx="60"  cy="340" r="3" fill="#0d3bbf" opacity="0.5"/>
+      <circle cx="80"  cy="200" r="3" fill="#0d3bbf" opacity="0.5"/>
+      <circle cx="170" cy="90"  r="3" fill="#0d3bbf" opacity="0.6"/>
+      <!-- center mark -->
+      <rect x="294" y="294" width="12" height="12" fill="#0d3bbf" opacity="0.8" transform="rotate(45 300 300)"/>
+    </svg>
+
+    <!-- Stats (left) -->
+    <div class="s6-stats">
+      <div class="s6-stat" id="s6s1">
+        <div class="s6-stat-num">4</div>
+        <div class="s6-stat-label">Components</div>
+      </div>
+      <div class="s6-stat" id="s6s2">
+        <div class="s6-stat-num">31</div>
+        <div class="s6-stat-label">Open Source Repos</div>
+      </div>
+      <div class="s6-stat" id="s6s3">
+        <div class="s6-stat-num">1</div>
+        <div class="s6-stat-label">Person</div>
+      </div>
+    </div>
+
+    <!-- Right panel -->
+    <div class="s6-right" id="s6right">
+      <div class="s6-logo-final">Nexus</div>
+      <div class="s6-oss-label">Open Source · Apache 2.0</div>
+      <div class="s6-github">github.com/Gonzih</div>
+    </div>
+  </div>
+
+</div><!-- #root -->
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const tl = gsap.timeline({ paused: true });
+
+  // ── SCENE 1 (0–6s) ──────────────────────────────
+  // Scene fades in
+  tl.to('#scene1', { opacity: 1, duration: 0.4 }, 0);
+
+  // Dot grid fades in
+  tl.from('.s1-grid', { opacity: 0, duration: 1.2 }, 0);
+
+  // Logomark appears
+  tl.to('.s1-logomark', { opacity: 1, duration: 0.5 }, 0.6);
+
+  // Wordmark
+  tl.to('.s1-wordmark', { opacity: 1, duration: 0.5 }, 1.1);
+
+  // Subtitle
+  tl.to('.s1-subtitle', { opacity: 1, duration: 0.6 }, 1.7);
+
+  // Crosshairs pulse in (staggered)
+  tl.to('.s1-ch-tl', { opacity: 0.3, duration: 0.3 }, 2.2);
+  tl.to('.s1-ch-tr', { opacity: 0.3, duration: 0.3 }, 2.4);
+  tl.to('.s1-ch-bl', { opacity: 0.3, duration: 0.3 }, 2.6);
+  tl.to('.s1-ch-br', { opacity: 0.3, duration: 0.3 }, 2.8);
+
+  // Fade out scene 1 near end
+  tl.to('#scene1', { opacity: 0, duration: 0.5 }, 5.5);
+  tl.set('#scene1', { opacity: 0 }, 6.00);
+
+  // ── SCENE 2 (6–24s) ──────────────────────────────
+  tl.to('#scene2', { opacity: 1, duration: 0.4 }, 6);
+  tl.to('.s2-header', { opacity: 1, duration: 0.4 }, 6.4);
+
+  // Cards slide up staggered (0.6s apart)
+  tl.fromTo('#s2c1', { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' }, 7.0);
+  tl.fromTo('#s2c2', { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' }, 7.6);
+  tl.fromTo('#s2c3', { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' }, 8.2);
+
+  // Accent bars on cards
+  tl.to('#s2c1 .s2-card-accent', { opacity: 1, duration: 0.3 }, 7.7);
+  tl.to('#s2c2 .s2-card-accent', { opacity: 1, duration: 0.3 }, 8.3);
+  tl.to('#s2c3 .s2-card-accent', { opacity: 1, duration: 0.3 }, 8.9);
+
+  // Fade scene 2 out
+  tl.to('#scene2', { opacity: 0, duration: 0.5 }, 23.5);
+  tl.set('#scene2', { opacity: 0 }, 24.00);
+
+  // ── SCENE 3 (24–30s) ──────────────────────────────
+  tl.to('#scene3', { opacity: 1, duration: 0.4 }, 24);
+  tl.to('.s3-inner', { opacity: 1, duration: 0.4 }, 24.3);
+
+  // Quote bar scales in vertically
+  tl.fromTo('#s3bar', { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.6, ease: 'power2.out' }, 24.5);
+
+  // Line wipe left-to-right
+  tl.fromTo('#s3line', { width: 0, opacity: 1 }, { width: '100%', duration: 0.8, ease: 'power2.inOut' }, 27.5);
+
+  // "Nexus" fades in after line
+  tl.to('#s3nexus', { opacity: 1, duration: 0.4 }, 28.4);
+
+  // Fade scene 3 out
+  tl.to('#scene3', { opacity: 0, duration: 0.5 }, 29.5);
+  tl.set('#scene3', { opacity: 0 }, 30.00);
+
+  // ── SCENE 4 (30–60s) ──────────────────────────────
+  tl.to('#scene4', { opacity: 1, duration: 0.4 }, 30);
+
+  // Component 1 (30–36s)
+  tl.fromTo('#s4comp1', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.6, ease: 'power2.out' }, 30.4);
+  tl.to('#s4b1', { opacity: 1, duration: 0.4 }, 31.2);
+  tl.to('#s4comp1', { opacity: 0, x: -40, duration: 0.4, ease: 'power2.in' }, 35.6);
+  tl.set('#s4comp1', { opacity: 0 }, 36.00);
+
+  // Component 2 (36–42s)
+  tl.fromTo('#s4comp2', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.6, ease: 'power2.out' }, 36.2);
+  tl.to('#s4b2', { opacity: 1, duration: 0.4 }, 37.0);
+  tl.to('#s4comp2', { opacity: 0, x: -40, duration: 0.4, ease: 'power2.in' }, 41.6);
+  tl.set('#s4comp2', { opacity: 0 }, 42.00);
+
+  // Component 3 (42–48s)
+  tl.fromTo('#s4comp3', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.6, ease: 'power2.out' }, 42.2);
+  tl.to('#s4b3', { opacity: 1, duration: 0.4 }, 43.0);
+  tl.to('#s4comp3', { opacity: 0, x: -40, duration: 0.4, ease: 'power2.in' }, 47.6);
+  tl.set('#s4comp3', { opacity: 0 }, 48.00);
+
+  // Component 4 (48–60s)
+  tl.fromTo('#s4comp4', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.6, ease: 'power2.out' }, 48.2);
+  tl.to('#s4b4', { opacity: 1, duration: 0.4 }, 49.0);
+
+  // Fade scene 4 out
+  tl.to('#scene4', { opacity: 0, duration: 0.5 }, 59.5);
+  tl.set('#scene4', { opacity: 0 }, 60.00);
+
+  // ── SCENE 5 (60–76s) ──────────────────────────────
+  tl.to('#scene5', { opacity: 1, duration: 0.4 }, 60);
+  tl.to('.s5-header', { opacity: 1, duration: 0.4 }, 60.4);
+
+  // Timeline events appear sequentially (~2s each)
+  tl.fromTo('#s5e1', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' }, 61.0);
+  tl.fromTo('#s5e2', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' }, 62.5);
+  tl.fromTo('#s5e3', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' }, 64.0);
+  tl.fromTo('#s5e4', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' }, 65.5);
+  tl.fromTo('#s5e5', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' }, 67.0);
+
+  // Verdict
+  tl.to('#s5verdict', { opacity: 1, duration: 0.6 }, 69.5);
+
+  // Fade scene 5 out
+  tl.to('#scene5', { opacity: 0, duration: 0.5 }, 75.5);
+  tl.set('#scene5', { opacity: 0 }, 76.00);
+
+  // ── SCENE 6 (76–90s) ──────────────────────────────
+  tl.to('#scene6', { opacity: 1, duration: 0.4 }, 76);
+
+  // Orbital fades in and rotates slowly
+  tl.to('#s6orbital', { opacity: 0.7, duration: 1.2 }, 76.4);
+  tl.fromTo('#s6orbital', { rotation: -8 }, { rotation: 8, duration: 13, ease: 'none' }, 77);
+
+  // Crosshairs
+  tl.to('.s6-ch-tl', { opacity: 0.3, duration: 0.3 }, 76.8);
+  tl.to('.s6-ch-tr', { opacity: 0.3, duration: 0.3 }, 77.0);
+  tl.to('.s6-ch-bl', { opacity: 0.3, duration: 0.3 }, 77.2);
+  tl.to('.s6-ch-br', { opacity: 0.3, duration: 0.3 }, 77.4);
+
+  // Stats counter-style: each stat pops in
+  tl.fromTo('#s6s1', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 77.5);
+  tl.fromTo('#s6s2', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 78.2);
+  tl.fromTo('#s6s3', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 78.9);
+
+  // Right panel
+  tl.to('#s6right', { opacity: 1, duration: 0.7 }, 79.8);
+
+  // Register timeline
+  window.__timelines = window.__timelines || {};
+  window.__timelines['nexus-demo'] = tl;
+}());
+</script>
+</body>
+</html>
